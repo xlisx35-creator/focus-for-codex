@@ -1,9 +1,25 @@
 const {app,BrowserWindow,ipcMain,shell,dialog,screen}=require('electron')
 const path=require('node:path'),fs=require('node:fs'),os=require('node:os')
-const {store,chats,valid}=require('./core.cjs'),link=require('./link.cjs')
+const {store,valid}=require('./core.cjs'),link=require('./link.cjs')
 const dir=app.commandLine.getSwitchValue('user-data-dir')||path.join(app.getPath('appData'),'Focus Desktop')
 app.setName('Focus Desktop');app.setPath('userData',dir)
 const home=process.env.CODEX_HOME||path.join(os.homedir(),'.codex')
+let pendingChats,chatCache
+function readChats(){
+ if(chatCache && Date.now()-chatCache.time<10000)return chatCache.rows
+ if(!pendingChats){
+  pendingChats=new Promise(resolve=>{
+   const child=require('electron').utilityProcess.fork(path.join(__dirname,'chat-reader.cjs'),[home],{serviceName:'Focus chat list'})
+   const timeout=setTimeout(()=>{child.kill();resolve(null)},6000)
+   child.once('message',rows=>{
+    if(Array.isArray(rows)&&rows.length)chatCache={time:Date.now(),rows}
+    resolve(rows)
+   })
+   child.once('exit',()=>{clearTimeout(timeout);resolve(null)})
+  }).finally(()=>{pendingChats=null})
+ }
+ return pendingChats
+}
 let win,db,config={},cfg=path.join(dir,'window.json')
 const save=()=>fs.writeFileSync(cfg,JSON.stringify(config))
 if(!app.requestSingleInstanceLock())app.quit()
@@ -39,7 +55,7 @@ app.whenReady().then(()=>{
    case 'close':win.close();return
    case 'later':config.seen=true;save();return info()
    case 'link':link(home,dir,process.execPath,p?'on':'off');config.seen=true;save();return info()
-   case 'chats':return chats(home)
+   case 'chats':return readChats()
    case 'developer':await shell.openExternal('https://t.me/Nikolay_Shev');return
    case 'open':if(valid(p))await shell.openExternal('codex://threads/'+p);return
    case 'tasks':return db.read()
