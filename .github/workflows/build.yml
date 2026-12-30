@@ -11,7 +11,7 @@ jobs:
       matrix:
         include:
           - {os: windows-latest, target: win}
-          - {os: macos-latest, target: mac}
+          - {os: ubuntu-latest, target: preview}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -21,14 +21,23 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run ${{ matrix.target }} -- --publish never
+      - if: matrix.target == 'win'
+        run: npm run win -- --publish never
+      - if: matrix.target == 'preview'
+        run: |
+          version=$(node -p "require('./package.json').devDependencies.electron")
+          for arch in arm64 x64; do
+            file="electron-v$version-darwin-$arch.zip"
+            curl -fLsS --retry 3 "https://github.com/electron/electron/releases/download/v$version/$file" -o "$file"
+          done
+          python3 mac-preview.py .
       - uses: actions/upload-artifact@v4
         with:
           name: Focus-${{ matrix.target }}
           if-no-files-found: error
           path: |
             dist/*.exe
-            dist/*.dmg
+            dist/*.zip
   draft:
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     needs: build
@@ -48,6 +57,6 @@ jobs:
           tag="v$(node -p "require('./package.json').version")"
           if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "$tag" ]]; then exit 1; fi
           cd installers
-          sha256sum *.exe *.dmg > SHA256SUMS.txt
-          gh release create "$tag" --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --draft --title "Focus Desktop $tag" *.exe *.dmg SHA256SUMS.txt
+          sha256sum *.exe *.zip > SHA256SUMS.txt
+          gh release create "$tag" --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --draft --title "Focus Desktop $tag" *.exe *.zip SHA256SUMS.txt
 
