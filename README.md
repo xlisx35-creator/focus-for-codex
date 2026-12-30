@@ -10,7 +10,7 @@ Keep the next task in sight while you switch between Codex chats. Drag a task hi
 |:---:|:---:|
 | ![Dark mode with sample tasks](preview-dark.png) | ![Light mode with sample tasks](preview-light.png) |
 
-**[Download for Windows](../../releases/download/v0.1.3/Focus-Setup-0.1.3-x64.exe)** · [Mac Apple Silicon](../../releases/download/v0.1.3/Focus-Mac-Preview-0.1.3-arm64.zip) · [Mac Intel](../../releases/download/v0.1.3/Focus-Mac-Preview-0.1.3-x64.zip)
+**[Download for Windows](../../releases/download/v0.1.4/Focus-Setup-0.1.4-x64.exe)** · [Mac Apple Silicon](../../releases/download/v0.1.4/Focus-Mac-Preview-0.1.4-arm64.zip) · [Mac Intel](../../releases/download/v0.1.4/Focus-Mac-Preview-0.1.4-x64.zip)
 
 The interface is in Russian. Both Mac builds are previews built on Windows and untested on macOS. The binaries are unsigned. macOS may block launch.
 
@@ -38,7 +38,7 @@ Fork the repository and open a pull request with a short explanation and test st
 
 Фокус держит задачи из разных чатов Codex перед глазами. Перетащи задачу выше, чтобы поменять приоритет. Нажми ↗, чтобы вернуться в нужную переписку.
 
-**[Скачать для Windows](../../releases/download/v0.1.3/Focus-Setup-0.1.3-x64.exe)** · [Mac с чипом Apple](../../releases/download/v0.1.3/Focus-Mac-Preview-0.1.3-arm64.zip) · [Mac Intel](../../releases/download/v0.1.3/Focus-Mac-Preview-0.1.3-x64.zip)
+**[Скачать для Windows](../../releases/download/v0.1.4/Focus-Setup-0.1.4-x64.exe)** · [Mac с чипом Apple](../../releases/download/v0.1.4/Focus-Mac-Preview-0.1.4-arm64.zip) · [Mac Intel](../../releases/download/v0.1.4/Focus-Mac-Preview-0.1.4-x64.zip)
 
 Обе сборки Mac предварительные. Их собрали на Windows, запуск на macOS ещё не проверяли. У сборок нет подписи издателя. macOS может заблокировать запуск.
 
