@@ -126,9 +126,18 @@ async function pick(t){
  reset('pick')
  const q=input('Поиск по чату или проекту','',100),rows=el('div','','list')
  page.append(rows,button('Назад',()=>Object.keys(t).length?edit(t):list(),'wide actions'));q.focus()
- const choices=await api('chats')
+ rows.classList.add('chat-list')
+ rows.append(el('p','Загружаю чаты…'))
+ let choices
+ try{choices=await api('chats')}catch{choices=null}
+ if(!page.contains(rows))return
+ if(!choices){
+  rows.replaceChildren(el('p','Не удалось загрузить список чатов.'),button('Повторить',()=>pick(t),'purple'))
+  return
+ }
  q.oninput=()=>{
   rows.replaceChildren()
+  rows.scrollTop=0
   for(const c of choices.filter(c=>(c.project+' '+c.label).toLowerCase().includes(q.value.trim().toLowerCase())).slice(0,60)){
    const n=el('div','','row'),b=button('',()=>edit({...t,title:t.title||c.label,project:c.project,thread:c.id,chat:c.label}),'body',c.label)
    b.append(el('b',c.label),el('small',c.project));n.append(b);rows.append(n)
