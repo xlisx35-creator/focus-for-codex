@@ -13,7 +13,8 @@ function chats(home){
   db=new DatabaseSync(path.join(home,file),{readOnly:true})
   const cols=db.prepare('pragma table_info(threads)').all().map(c=>c.name)
   const title=cols.includes('name')?"coalesce(nullif(name,''),title)":"title"
-  const rows=db.prepare("select id,"+title+" as label,cwd from threads where archived=0 and source in ('vscode','cli','mcp','appServer') order by updated_at desc").all()
+  const rows=db.prepare("select id,substr("+title+",1,160) as label,cwd from threads where archived=0 and source in ('vscode','cli','mcp','appServer') order by updated_at desc").all()
+  if(!rows.length)throw Error("Empty chat index")
   return rows.filter(r=>valid(r.id)&&r.label&&r.label!=='Guardian review').map(r=>({id:r.id,label:r.label.slice(0,160),project:path.basename(r.cwd||'').slice(0,60)}))
  }catch{
   try{
@@ -22,7 +23,7 @@ function chats(home){
     try{const r=JSON.parse(line);if(valid(r.id)&&r.thread_name&&r.thread_name!=='Guardian review'&&!seen.has(r.id)){seen.add(r.id);return [{id:r.id,label:r.thread_name.slice(0,160),project:'Codex'}]}}catch{}
     return []
    })
-  }catch{return []}
+  }catch{return null}
  }finally{db?.close()}
 }
 function store(dir){
