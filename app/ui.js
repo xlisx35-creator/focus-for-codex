@@ -39,7 +39,15 @@ function settings(welcome=false){
  const bar=el('div','','flex')
  bar.append(button(linked?'Отключить':'Подключить',async()=>{state=await api('link',!linked);if(state.linked)settings();else list()},linked?'warn':'primary'),button(state.seen?'К списку':'Позже',async()=>{state=await api('later');list()},linked?'primary':''))
  page.append(bar)
-
+ if(!welcome){
+  const credit=el('small','Разработчик ','credit')
+  const profile=el('a','@Nikolay_Shev')
+  profile.href='https://t.me/Nikolay_Shev'
+  profile.title='Открыть профиль в Telegram'
+  profile.onclick=e=>{e.preventDefault();api('developer')}
+  credit.append(profile)
+  page.append(credit)
+ }
 }
 async function refresh(force=false){
  const n=++latest,rows=await api('tasks')

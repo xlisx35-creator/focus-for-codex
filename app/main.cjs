@@ -40,6 +40,7 @@ app.whenReady().then(()=>{
    case 'later':config.seen=true;save();return info()
    case 'link':link(home,dir,process.execPath,p?'on':'off');config.seen=true;save();return info()
    case 'chats':return chats(home)
+   case 'developer':await shell.openExternal('https://t.me/Nikolay_Shev');return
    case 'open':if(valid(p))await shell.openExternal('codex://threads/'+p);return
    case 'tasks':return db.read()
    case 'apply':return db.apply(p)
