@@ -1,0 +1,43 @@
+{
+  "name": "focus-desktop",
+  "version": "0.1.3",
+  "private": true,
+  "description": "Floating local task list for Codex chats",
+  "author": "Focus Desktop",
+  "main": "app/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test.cjs",
+    "win": "electron-builder --win nsis --x64",
+    "mac": "electron-builder --mac dmg --arm64 --x64"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.focusdesktop.widget",
+    "productName": "Focus Desktop",
+    "files": [
+      "app/**",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": true,
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "artifactName": "Focus-Setup-${version}-${arch}.${ext}"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "artifactName": "Focus-Mac-${version}-${arch}.${ext}",
+      "icon": "icon.icns"
+    }
+  }
+}
